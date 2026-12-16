@@ -1,0 +1,32 @@
+name: SoC Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verification-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install GCC and Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc python3
+
+      - name: Compile C Programs
+        run: |
+          gcc src/soc_simulator.c -o soc_simulator
+          gcc src/dma_simulator.c -o dma_simulator
+          gcc src/interrupt_simulator.c -o interrupt_simulator
+          gcc src/boot_simulator.c -o boot_simulator
+
+      - name: Run Python Verification Tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          
